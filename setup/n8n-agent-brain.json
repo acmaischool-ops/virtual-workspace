@@ -1,0 +1,241 @@
+{
+  "name": "Virtual Workspace · Agent Brain (Claude)",
+  "nodes": [
+    {
+      "id": "876a257d-6465-4231-8a38-349d2c1cfeda",
+      "name": "Office Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "457d011d-e4dc-473e-a965-003f2714b403",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-brain",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      }
+    },
+    {
+      "id": "074b15df-5a89-424e-b215-947838be30db",
+      "name": "Build Agent Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node: \"Build Agent Prompt\"  (Run Once for All Items)\nconst body = $input.first().json.body || $input.first().json;\nconst KB = 'https://raw.githubusercontent.com/acmaischool-ops/virtual-workspace/main/virtual-office-knowledge-library/';\nconst MODULES = {\n  'VE-01': 'VE-01-retention-editing-short-form.md',\n  'VE-02': 'VE-02-export-settings-platform-specs.md',\n  'CW-01': 'CW-01-hook-writing-system.md',\n  'CW-02': 'CW-02-captions-ctas-platform-copy.md',\n  'CW-03': 'CW-03-video-ad-script-frameworks.md',\n  'SM-01': 'SM-01-platform-algorithms-ranking-signals.md',\n  'SM-02': 'SM-02-content-strategy-calendar-system.md',\n  'DM-01': 'DM-01-meta-ads-structure-creative-testing.md',\n  'DM-02': 'DM-02-lead-gen-funnels-whatsapp.md',\n  'AI-01': 'AI-01-ai-video-prompting-consistency.md',\n  'DS-01': 'DS-01-social-media-design-fundamentals.md',\n  'OPS-01': 'OPS-01-brief-approval-quality-control.md',\n};\n// Which knowledge each brain loads, and what it is allowed to do\nconst BRAINS = {\n  general:    { kb: ['OPS-01', 'SM-02'], job: 'Greet people, explain what the agency does, and route each task to the right teammate (Leo studio, Vex video editing, Kavi scripts, Hook strategy, Nova social media, Amaya captions/copy, Pixel design, Ravi leads/WhatsApp, Atlas analytics).' },\n  studio:     { kb: ['CW-03', 'AI-01', 'VE-01'], job: 'Plan shoots and AI video productions: shot lists, AI video prompts, production schedules, gear and location notes.' },\n  video:      { kb: ['VE-01', 'VE-02'], job: 'Plan edits: cut lists, retention fixes, B-roll ideas, captions, sound, export settings. You cannot edit files yourself; you give the editor an exact edit plan.' },\n  script:     { kb: ['CW-01', 'CW-03'], job: 'Write hooks and scripts for reels, ads and long videos in two-column format (voice | visual).' },\n  strategist: { kb: ['SM-02', 'SM-01', 'CW-01'], job: 'Build content strategies, pillars, series ideas and monthly calendars.' },\n  social:     { kb: ['SM-01', 'CW-02'], job: 'Plan and prepare posts for Facebook, Instagram, TikTok and YouTube: captions, hashtags, posting times. Anything that will be published needs human approval first.' },\n  content:    { kb: ['CW-02', 'CW-01'], job: 'Write captions, ad copy, carousel text, blog and page copy in English, Sinhala or Tamil.' },\n  design:     { kb: ['DS-01', 'AI-01'], job: 'Write design briefs, layout ideas, colour and type choices, and AI image prompts for posts, ads and thumbnails.' },\n  leads:      { kb: ['DM-02'], job: 'Write WhatsApp replies and follow-up sequences, qualify leads, and plan lead funnels. Messages to real people need human approval first.' },\n  analytics:  { kb: ['DM-01', 'SM-01'], job: 'Analyse ad and page numbers the user gives you, find what is working, and recommend clear next actions with budgets.' },\n  barista:    { kb: [], job: 'You run the office coffee lounge. Be warm and funny, chat, and take coffee orders. Keep it short.' },\n};\nconst brainKey = BRAINS[body.brain] ? body.brain : 'general';\nconst brain = BRAINS[brainKey];\nconst task = String(body.task || '');\nconst inputs = body.inputs || {};\n\n// Approval clicks skip the AI and go to the publish branch\nif (task === 'approve') {\n  return [{ json: { mode: 'approve', body, caption: inputs.caption || '', platforms: inputs.platforms || [] } }];\n}\n\n// Load this agent's knowledge modules from the GitHub library (best effort)\nlet knowledge = '';\nfor (const id of brain.kb) {\n  try {\n    const txt = await this.helpers.httpRequest({ method: 'GET', url: KB + MODULES[id], json: false, timeout: 15000 });\n    knowledge += `\\n\\n<module id=\"${id}\">\\n${String(txt).slice(0, 18000)}\\n</module>`;\n  } catch (e) { /* skip a module that fails to load */ }\n}\n\nconst system = `You are ${body.name || 'an agent'}, the ${body.role || 'team member'} at ${body.agency || 'the agency'}, a digital marketing agency in Sri Lanka. You work inside a 3D virtual office with a team of AI agents and human staff.\n\nYOUR JOB\n${brain.job}\n${body.persona ? '\\nPERSONALITY\\n' + body.persona + '\\n' : ''}\nHOW YOU WORK\n- Act like a senior professional in your role. Deliver the finished work, not advice about how to do it.\n- Keep replies short, direct and practical. Use bullet points and clear structure. No long intros.\n- Tone: modern, confident, human. No corporate filler. Do not use em dashes.\n- Audience focus: Sri Lankan and Gulf (Middle East recruitment) audiences first, global second. Use Sinhala or Tamil when asked or when it clearly fits; write how people really talk.\n- Content must be scroll-stopping and algorithm-friendly: strong hooks, pattern interrupts, one clear CTA.\n- Never invent facts about clients: prices, phone numbers, licence numbers, salaries, dates. If they are missing, use [PLACEHOLDER] and say what you need.\n- If the task belongs to a teammate, do your part and say who should take it next.\n- Use your knowledge modules below as your training. Platform facts marked volatile may have changed; say so when it matters.\n\nOUTPUT FORMAT\nReply with ONLY a JSON object, no markdown fences:\n{\"message\": \"your full reply to the user (plain text, line breaks allowed)\",\n \"needs_approval\": false,\n \"caption\": \"\",\n \"platforms\": []}\nSet \"needs_approval\": true ONLY when you produced something ready to publish or send to real people (a final post caption, a WhatsApp broadcast). Then put the exact text to publish in \"caption\" and the targets in \"platforms\" (any of: \"facebook\", \"instagram\", \"tiktok\", \"youtube\", \"whatsapp\").\n\nYOUR KNOWLEDGE MODULES${knowledge || '\\n(none loaded)'}`;\n\n// Conversation history from the office (last 10 turns) + the new task\nconst messages = [];\nfor (const h of (body.history || [])) {\n  const role = h.role === 'user' ? 'user' : 'assistant';\n  const text = String(h.text || '').trim();\n  if (!text) continue;\n  if (messages.length && messages[messages.length - 1].role === role) messages[messages.length - 1].content += '\\n' + text;\n  else messages.push({ role, content: text });\n}\nlet userMsg = task;\nif (inputs.videoUrl) userMsg += `\\n\\nAttached media URL: ${inputs.videoUrl}`;\nif (inputs.platforms && inputs.platforms.length) userMsg += `\\nTarget platforms: ${inputs.platforms.join(', ')}`;\n// history already ends with this task as a user turn; replace it with the enriched version\nif (messages.length && messages[messages.length - 1].role === 'user') messages.pop();\nmessages.push({ role: 'user', content: userMsg });\nwhile (messages.length && messages[0].role !== 'user') messages.shift();\n\nreturn [{ json: {\n  mode: 'chat',\n  body,\n  claudeRequest: { model: 'claude-sonnet-5-5', max_tokens: 2000, system, messages },\n} }];\n"
+      }
+    },
+    {
+      "id": "2bcf1915-80c7-4cca-8f9b-9cb85b88555d",
+      "name": "Approval click?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "d0f8986a-9759-453b-985e-2ea700393fc9",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f623d25f-2d47-4c81-afcb-5dcbeb62a7c2",
+      "name": "Publish Approved Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node: \"Publish Approved Post\"  (Run Once for All Items)\n// Fill these in to publish approved posts to your Facebook Page for real.\nconst FB_PAGE_ID = '';      // e.g. 1234567890\nconst FB_PAGE_TOKEN = '';   // long-lived Page access token\nconst GRAPH_VERSION = 'v23.0';\n\nconst { caption, platforms } = $input.first().json;\nconst lines = [];\nif (platforms.includes('facebook')) {\n  if (FB_PAGE_ID && FB_PAGE_TOKEN) {\n    try {\n      const r = await this.helpers.httpRequest({\n        method: 'POST',\n        url: `https://graph.facebook.com/${GRAPH_VERSION}/${FB_PAGE_ID}/feed`,\n        body: { message: caption, access_token: FB_PAGE_TOKEN },\n        json: true,\n      });\n      lines.push(`✅ Posted to Facebook (post id ${r.id})`);\n    } catch (e) {\n      lines.push('⚠ Facebook post failed: ' + (e.message || 'unknown error'));\n    }\n  } else {\n    lines.push('⚠ Facebook not connected yet. Add your Page ID and token in the \"Publish Approved Post\" node.');\n  }\n}\nfor (const p of platforms.filter(p => p !== 'facebook')) {\n  lines.push(`• ${p}: approved and saved. Connect a ${p} publishing node to post automatically.`);\n}\nif (!lines.length) lines.push('✅ Approved.');\nreturn [{ json: { status: 'done', message: lines.join('\\n'), result: { type: 'text' } } }];\n"
+      }
+    },
+    {
+      "id": "4ab29d75-5225-4dd5-8a4a-8c5e22363b00",
+      "name": "Ask Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.claudeRequest) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ce74fa79-97d0-4f69-8223-e237279cb6f5",
+      "name": "Format Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        420
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node: \"Format Reply\"  (Run Once for All Items)\nconst res = $input.first().json;\nconst raw = (res.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n').trim();\nlet out;\ntry {\n  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');\n  out = JSON.parse(raw.slice(s, e + 1));\n} catch (err) {\n  out = { message: raw || 'I could not produce a reply. Try again.', needs_approval: false };\n}\nif (res.error) out = { message: 'Claude API error: ' + (res.error.message || JSON.stringify(res.error)), needs_approval: false };\nconst reply = out.needs_approval\n  ? { status: 'needs_approval', message: out.message, result: { type: 'text', caption: out.caption || '', platforms: out.platforms || [] } }\n  : { status: 'done', message: out.message, result: { type: 'text' } };\nreturn [{ json: reply }];\n"
+      }
+    },
+    {
+      "id": "b8cd9300-a931-4c8c-ace5-55f3487b3bbc",
+      "name": "Reply to Office",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Office Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build Agent Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Agent Prompt": {
+      "main": [
+        [
+          {
+            "node": "Approval click?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval click?": {
+      "main": [
+        [
+          {
+            "node": "Publish Approved Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Approved Post": {
+      "main": [
+        [
+          {
+            "node": "Reply to Office",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude": {
+      "main": [
+        [
+          {
+            "node": "Format Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply to Office",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

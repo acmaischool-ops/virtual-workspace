@@ -77,6 +77,9 @@ It is used day to day for real client work at a licensed recruitment agency and 
 
 ## Getting started
 
+**Want the agents to work for real?** Follow [`setup/SETUP.md`](setup/SETUP.md): import one n8n workflow and every 3D agent thinks with Claude and its own knowledge modules.
+
+
 1. Download or clone the repo.
 2. Open `index.html` in Chrome, Edge or Safari.
 3. Open **Admin** to rename staff, set themes and connect pages.

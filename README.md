@@ -1,12 +1,49 @@
-# Virtual Office Knowledge Library
+# Virtual Workspace
 
-Free, open, professional training documents for **AI agents that work in marketing and creative agencies**.
+**A 3D virtual office where a full marketing team of AI agents works alongside your staff.**
 
-Each file teaches one skill (video editing, hooks, Meta ads, AI video, design, lead follow-up and more) in a fixed structure: principles, beginner to advanced techniques, workflows, templates, checklists, common mistakes, troubleshooting and sources. Drop any file into an AI agent's knowledge base and it starts working like a trained specialist.
+Walk through the office, step into a room, and give a task to the AI agent who works there. Each agent is a 3D character with its own role, skills and "brain", trained with an open professional knowledge library. Staff manage the whole team, connections and results from one place.
 
-**Why it exists:** most AI agents give generic marketing advice. This library gives them verified, practical, agency-grade knowledge, including content for **Sinhala and Tamil** creators and South Asia / Gulf markets that global resources ignore.
+**▶ Live demo:** open [`index.html`](index.html) in a browser (or enable GitHub Pages for this repo). It runs as a single file, with no install needed.
 
-## Modules (Phase 1)
+![Lobby](docs/screenshots/lobby.jpg)
+
+## What it does
+
+- **3D office you can walk around.** Rooms for Studio, Edit Suite, Script, Social Media, Content, Growth Ops, a Meeting Room and a Coffee Lounge. Move with WASD or the on-screen joystick on mobile, jump between rooms with the room bar, and use the minimap.
+- **An AI marketing team.** 11 staff characters, each with a role and a skill brain:
+
+  | Agent | Role | Room |
+  |---|---|---|
+  | Aria | Receptionist & Agency Guide | Reception |
+  | Leo | Studio Producer | Studio |
+  | Vex | Video Editor | Edit Suite |
+  | Kavi | Script Writer | Script Room |
+  | Hook | Content Strategist | Script Room |
+  | Nova | Social Media Manager | Social Media |
+  | Amaya | Content Writer | Content |
+  | Pixel | Designer | Growth Ops |
+  | Ravi | Leads & WhatsApp | Growth Ops |
+  | Atlas | Analytics Lead | Growth Ops |
+  | Bean | Barista | Coffee Lounge |
+
+- **Give tasks in plain language.** Walk up to an agent, press **E** (or tap), and type a task. You can attach a video or image link, or use the quick-action chips.
+- **Team meetings.** Call agents into the Meeting Room. They walk in, take their seats and each contribute to the topic.
+- **Results wall.** A live Facebook results screen in the lobby shows followers, reach, engagement and top posts for connected pages.
+- **Admin panel.** Add, edit, remove or visit staff agents, customise your own avatar, switch office themes, connect Facebook pages, and plug in AI and automation webhooks.
+- **Bring your own AI brain.** Out of the box, agents answer from a built-in local brain. Connect a webhook (for example an n8n workflow calling Claude or Gemini) in **Admin → AI & Webhooks** for full AI answers and real actions, either one shared brain or one per agent.
+- **Real-life touches.** Staff walk between rooms, take real coffee breaks in the lounge and sit in the meeting chairs. There's also a cinematic camera mode and several office themes.
+
+![Giving a task to an agent](docs/screenshots/agent-task.jpg)
+
+| | |
+|---|---|
+| ![Admin panel](docs/screenshots/admin-team.jpg) | ![Meeting room](docs/screenshots/meeting-room.jpg) |
+| ![Results wall](docs/screenshots/results-wall.jpg) | ![Coffee lounge](docs/screenshots/coffee-lounge.jpg) |
+
+## The knowledge library
+
+The agents are only as good as what they know. [`virtual-office-knowledge-library/`](virtual-office-knowledge-library/) is an open, modular set of professional training documents, one skill per file, that any AI agent can load into its knowledge base:
 
 | ID | Module |
 |---|---|
@@ -23,20 +60,44 @@ Each file teaches one skill (video editing, hooks, Meta ads, AI video, design, l
 | DS-01 | Social Media Design Fundamentals |
 | OPS-01 | Brief Interpretation, Approval and Quality Control |
 
-Full roadmap (about 60 modules across 9 domains): [`virtual-office-knowledge-library/00-INDEX.md`](virtual-office-knowledge-library/00-INDEX.md)
+Every module includes principles, beginner to advanced techniques, workflows, templates, checklists, common mistakes, troubleshooting and sources, plus a `last_verified` date and a volatility level so agents know which facts may change. The full roadmap (about 60 modules across 9 domains) is in [`00-INDEX.md`](virtual-office-knowledge-library/00-INDEX.md).
 
-## How to use
-1. Pick the modules your agent needs.
-2. Upload each `.md` file as a separate knowledge document (RAG, custom GPTs, Claude Projects, Gemini Gems, n8n agents, etc.).
-3. Add this line to the agent's system prompt: *"When a knowledge document marks a fact as volatile, tell the user it may have changed and recommend checking the official source."*
+## Why this exists
 
-## Freshness
-Every file has a `last_verified` date and a `volatility` level. High-volatility files (platform specs, algorithms, ad products, AI tools) are re-verified every 90 days.
+AI agent tools today are chat boxes and node graphs built for developers. Small agencies and businesses, especially in South Asia and the Gulf, need something their whole team can see, understand and use. Virtual Workspace turns an AI team into a place: you can see who is working on what, walk over and give them a task, and keep everything in one office. The knowledge library gives those agents real agency-grade skills, including Sinhala and Tamil content and WhatsApp-first workflows that global tools ignore.
+
+It is used day to day for real client work at a licensed recruitment agency and a digital marketing agency in Sri Lanka.
+
+## Tech
+
+- Single-file web app: HTML, CSS and JavaScript with **Three.js** (r160) for 3D, post-processing bloom and reflections
+- Works on desktop and mobile (touch joystick)
+- Integrations: Facebook Graph API (pages and results), webhooks for AI brains and automations (n8n, Make, or your own backend)
+- No API keys are stored in the code. Tokens are entered by the user in the Admin panel at runtime.
+
+## Getting started
+
+1. Download or clone the repo.
+2. Open `index.html` in Chrome, Edge or Safari.
+3. Open **Admin** to rename staff, set themes and connect pages.
+4. Optional: add an AI webhook in **Admin → AI & Webhooks** for full AI answers.
+
+## Roadmap
+
+- [ ] Multi-user staff logins and a shared live office
+- [ ] Task board with status, assignees and approval flow
+- [ ] Publish approved posts to Facebook, Instagram and TikTok from the office
+- [ ] WhatsApp lead desk connected to the Leads agent
+- [ ] Knowledge library Phase 2 (Sinhala and Tamil writing guides, sound design, conversion tracking, YouTube packaging)
+- [ ] VR mode (Meta Quest / Apple Vision Pro)
 
 ## Contributing
-Corrections, translations and new modules are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Ideas, bug reports, new agent skills, knowledge modules and translations are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
-Content licensed under [CC BY 4.0](LICENSE). Free to use, share and adapt with credit.
 
-Maintained by [@dawaheerahmad](https://www.linkedin.com/in/dawaheerahmad).
+- App code (`index.html`): [MIT](LICENSE-CODE)
+- Knowledge library content: [CC BY 4.0](LICENSE). Free to use, share and adapt with credit.
+
+Built by [Dawaheer Ahmad](https://www.linkedin.com/in/dawaheerahmad).

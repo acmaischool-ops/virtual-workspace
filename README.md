@@ -4,7 +4,7 @@
 
 Walk through the office, step into a room, and give a task to the AI agent who works there. Each agent is a 3D character with its own role, skills and "brain", trained with an open professional knowledge library. Staff manage the whole team, connections and results from one place.
 
-**▶ Live demo:** open [`index.html`](index.html) in a browser (or enable GitHub Pages for this repo). It runs as a single file, with no install needed.
+**▶ Live demo: [acmaischool-ops.github.io/virtual-workspace](https://acmaischool-ops.github.io/virtual-workspace/)**. It runs in the browser as a single file, with no install needed. Best on desktop Chrome; the on-screen joystick works on mobile.
 
 ![Lobby](docs/screenshots/lobby.jpg)
 
